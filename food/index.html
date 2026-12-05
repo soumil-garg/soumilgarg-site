@@ -102,6 +102,17 @@ html.js .grid > .tile.in,html.js .grid .q.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html.js .grid > .tile:not(.quad),html.js .grid .q{opacity:1;transform:none;transition:none}}
 </style>
 <script>document.documentElement.className+=" js"</script>
+<script>
+/* Microsoft Clarity, cookieless (no banner): counts every visit to this page and tags it with the
+   company from the email link (?c=tia-lupita) and its utm tags. Runs on soumilgarg.com only, so lab previews stay out of the numbers. */
+(function(w,d){if(!/(^|\.)soumilgarg\.com$/.test(location.hostname))return;
+  w.clarity=w.clarity||function(){(w.clarity.q=w.clarity.q||[]).push(arguments)};
+  w.clarity("consentv2",{ad_Storage:"denied",analytics_Storage:"denied"});
+  w.clarity("set","page","food");
+  try{var q=new URLSearchParams(location.search);[["c","company"],["utm_source","utm_source"],["utm_campaign","utm_campaign"],["utm_content","utm_content"]].forEach(function(p){var v=q.get(p[0]);if(v)w.clarity("set",p[1],v.slice(0,80))})}catch(e){}
+  var s=d.createElement("script");s.async=1;s.src="https://www.clarity.ms/tag/zhqzzi49yi";d.head.appendChild(s);
+})(window,document);
+</script>
 </head>
 <body>
 <header class="nav">
@@ -272,6 +283,20 @@ html.js .grid > .tile.in,html.js .grid .q.in{opacity:1;transform:none}
     if(d.event==="calendly.event_type_viewed"){base=null}
     else if(d.event==="calendly.page_height"){var h=parseInt(d.payload&&d.payload.height,10)||0;if(h<200)return;cal.classList.add("ready");if(base===null){base=h;return}cal.classList.toggle("crop",Math.abs(h-base)<150)}
     else if(d.event==="calendly.date_and_time_selected"||d.event==="calendly.event_scheduled"){cal.classList.remove("crop")}
+  });
+})();
+(function(){
+  // Clarity events: tapped a "Book a meeting" button, reached the calendar, picked a time, booked the call.
+  if(typeof window.clarity!=="function")return;
+  var sent={};function ev(n){if(sent[n])return;sent[n]=1;try{clarity("event",n);clarity("upgrade",n)}catch(e){}}
+  [].forEach.call(document.querySelectorAll('a[href="#book"]'),function(a){a.addEventListener("click",function(){ev("book_click")})});
+  var cal=document.querySelector(".cal");
+  if(cal&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){ev("calendar_seen");io.disconnect()}},{threshold:.3});io.observe(cal)}
+  addEventListener("message",function(e){
+    if(!/^https:\/\/([a-z0-9-]+\.)?calendly\.com$/.test(e.origin))return;
+    var d=e.data||{};
+    if(d.event==="calendly.date_and_time_selected")ev("time_picked");
+    else if(d.event==="calendly.event_scheduled")ev("call_booked");
   });
 })();
 </script>
